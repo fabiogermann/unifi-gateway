@@ -130,10 +130,14 @@ jobs:
       - name: Extract version
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
-      - name: Build binary + .pkg in a FreeBSD 15 VM
+      - name: Build binary + .pkg in a FreeBSD 15.1 VM
         uses: vmactions/freebsd-vm@v1
         with:
-          release: "15"
+          # Pinned to 15.1: OPNsense 26.7 runs a FreeBSD 15.1 userland
+          # (OSVERSION 1501000) and pkg(8) rejects packages stamped newer.
+          # vmactions floats release:"15" to the newest 15.x (now 15.2) —
+          # move this pin only when OPNsense rebases its userland.
+          release: "15.1"
           cpu: 3
           envs: |
             VERSION
